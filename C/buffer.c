@@ -1,72 +1,78 @@
 #include "multiboot.h"
 
-bool	check_color(uint32_t color){
-	switch (color) {
-		case 0x00FF8000: 
-		case 0x0055FF00:
-		case 0x001B07E1:
-			return true;
-		default:
-			return false;
+void clear_line()
+{
+	cls(PROMPT_SIZE, WIDTH, g_display.cursor_y, g_display.cursor_y + 16);
+	bzero(g_current_window->characters[g_display.writting_y] + PROMPT_SIZE_CHAR, WIDTH_CHAR_SCREEN - PROMPT_SIZE_CHAR);
 
+}
+
+void	common_part(){
+	clear_line();
+	g_display.writting_x = PROMPT_SIZE_CHAR - 1;
+	g_display.cursor_x = PROMPT_SIZE;
+	if (g_current_window->virtual_y == g_display.writting_y){
+		return ;
+	}
+	uint8_t *str = g_current_window->characters[g_current_window->virtual_y];
+	for (int i = PROMPT_SIZE_CHAR - 1; str[i] && str[i] != '\n'; i++){
+		handle_char(str[i], WHITE);
 	}
 }
 
-uint32_t	last_validated_line(){
-	int32_t y = g_current_window->validated_y - 1;
+uint32_t	find_last_cmd(void)
+{
+	uint32_t	save;
+	uint32_t	iter;
 
-	while (y > 0){
-		if (g_current_window->characters[y][0] == 'K' && check_color(g_current_window->colors[y][0])){
-			return y;
-		}
-		y--;
+	save = g_current_window->virtual_y;
+	if (save == 900)
+	{
+		if (g_display.writting_y == 0)
+			return (save);
+		iter = g_display.writting_y - 1;
 	}
-	return y;
+	else
+	{
+		if (save == 0)
+			return (save);
+		iter = save - 1;
+	}
+	while (1)
+	{
+		if (g_current_window->characters[iter][0] == 'K'
+			&& g_current_window->colors[iter][0] != WHITE)
+			return (iter);
+		if (iter == 0)
+			break ;
+		iter--;
+	}
+	return (save);
 }
 
-uint32_t	strlen_multiline(uint32_t y, uint8_t *line_number){
-	uint32_t	i = 0;
-	uint32_t	row = 0;
-	uint8_t		*line = g_current_window->characters[y] + 8;
+uint32_t	find_latest_cmd(void)
+{
+	uint32_t	iter;
+	uint32_t	limit;
 
-	while (line[row] != '\n'){
-		if (!line[row]){
-			line = g_current_window->characters[++y];
-			row = 0;
-			*line_number += 1;
-		}else {
-			i++;
-		}
+	limit = g_display.writting_y;
+	iter = g_current_window->virtual_y + 1;
+	while (iter < limit)
+	{
+		if (g_current_window->characters[iter][0] == 'K'
+			&& g_current_window->colors[iter][0] != WHITE)
+			return (iter);
+		iter++;
 	}
-	return (i);
+	return (limit);
 }
-
 
 void	up_arrow(){
-	static	uint32_t	saved_writting_y;
-	static	uint8_t		line_number = 0;
-
-	if (g_virtual_y == -1){
-		g_virtual_y = g_current_window->validated_y - 1;
-		saved_writting_y = g_display.writting_y;
-		line_number = saved_writting_y - g_current_window->validated_y;
-	}
-	bzero(g_current_window->characters[g_current_window->validated_y] + 8, WIDTH_CHAR_SCREEN - 8);
-	for (uint8_t i = 0; i < line_number; i++){
-		bzero(g_current_window->characters[g_current_window->validated_y + i], WIDTH_CHAR_SCREEN);
-	}
-	// if (g_virtual_y != 0){
-	// 	bzero(g_current_window->characters[] + 8, WIDTH_CHAR_SCREEN - 8);
-	// 	g_display.writting_x = 8;
-	// 	g_virtual_y == 0 ? g_virtual_y : g_virtual_y --;
-	// 	cls(64, WIDTH_CHAR_SCREEN, g_display.cursor_y, g_display.cursor_y + 16);
-	// 	printf("%s", g_current_window->characters[g_virtual_y] + 8);
-	// }
-	printf("%d\n", g_virtual_y);
-	// TODO make it so that it removes the used buffer.
-
+	g_current_window->virtual_y = find_last_cmd();
+	common_part();
 }
 
 void	down_arrow(){
-
+	g_current_window->virtual_y = find_latest_cmd();
+	common_part();
 }

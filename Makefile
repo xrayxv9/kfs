@@ -34,7 +34,10 @@ C_KERNEL = kernel.c \
 		   multi_screen_handler.c \
 		   timer_handler.c \
 		   buffer.c \
-		   
+		   mouse_handler.c \
+		   commands.c \
+		   atoi.c
+
 ASM_INT = interrupt.s \
 		  strlen.s \
 		  itoa.s \

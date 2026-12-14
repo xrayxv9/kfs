@@ -95,9 +95,16 @@ void keyboard_handler(void) {
 			switch_right_screen();
 		} 
 		else if (UP_ARROW_SCANCODE == scancode){
-			if (g_current_window->written_line > 0)
+			if (g_current_window->written_line > 0){
 				up_arrow();
+			}
 		}
+		else if (DOWN_ARROW_SCANCODE == scancode){
+			if (g_current_window->virtual_y != 900 && g_current_window->virtual_y != g_display.writting_y){
+				down_arrow();
+			}
+		}
+
 		PIC_sendEOI(1);
         return;
     }
@@ -107,21 +114,17 @@ void keyboard_handler(void) {
 	}
 	if (!(scancode & 0x80)) {
         char c = scancode_to_char(scancode);
-        if (c != 0) {
+        if ((c != 0 && g_display.cursor_x < WIDTH - 8) || (c == '\n' && g_display.cursor_x >= WIDTH - 8)) {
             hide_cursor();
 			handle_char(c, WHITE);
 			print_cursor();
-			
         }
 		if (scancode == ENTER_SCANCODE){
-			g_display.new_line = 0;
+			handle_commands();
 			print_prompt();
-			g_current_window->validated_x = g_display.writting_x;
-			g_current_window->validated_y = g_display.writting_y;
-			g_virtual_y = -1;
+			g_current_window->virtual_y = 900;
+			g_current_window->written_line++;
 		}
     }
-	
-
     PIC_sendEOI(1);
 }

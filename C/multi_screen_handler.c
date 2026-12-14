@@ -5,12 +5,20 @@ static uint8_t g_current_screen = PRIMARY_SCREEN;
 void common_parts(){
 	g_current_window->writting_y = g_display.writting_y;
 	g_current_window->writting_x = g_display.writting_x;
+	g_current_window->cursor_y = g_display.cursor_y;
+	g_current_window->cursor_x = g_display.cursor_x;
+
 	g_current_window = &g_all_windows[g_current_screen];
-	g_display.cursor_x = 0;
-	g_display.cursor_y = 0;
-	g_display.writting_x = 0;
-	g_display.writting_y = 0;
+
+	g_display.cursor_x = g_current_window->cursor_x;
+	g_display.cursor_y = g_current_window->cursor_y;
+	g_display.writting_x = g_current_window->writting_x ;
+	g_display.writting_y = g_current_window->writting_y ;
 	refresh();
+	if (!g_current_window->init){
+		print_prompt();
+		g_current_window->init = true;
+	}
 }
 
 void switch_right_screen(){
@@ -37,9 +45,16 @@ void	init_multi_screen(){
 		g_all_windows[i].index = i;
 		g_all_windows[i].writting_y = 0;
 		g_all_windows[i].writting_x = 0;
+		g_all_windows[i].cursor_x = 0;
+		g_all_windows[i].cursor_y = 0;
 		g_all_windows[i].written_line = 0;
-		g_all_windows[i].validated_y = 14;
-		g_all_windows[i].validated_x = 7;
+		g_all_windows[i].virtual_y = 900;
+		if (i == PRIMARY_SCREEN){
+			g_all_windows[i].init = true;
+		} else{
+			g_all_windows[i].init = false;
+		}
+		
 	}
 	printf("%s\n", ASCII);
 	print_prompt();

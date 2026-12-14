@@ -4,7 +4,7 @@ display_ctx_t	g_display;
 multi_screen	g_all_windows[TOTAL_SCREEN];
 multi_screen	*g_current_window = &g_all_windows[PRIMARY_SCREEN];
 uint32_t		g_pitch = 0;
-int32_t			g_virtual_y = -1;
+t_mouse			g_mouse = {0};
 
 
 void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
@@ -29,13 +29,14 @@ void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
 	g_display.writting_x = 0;
     g_display.writting_y = 0;
 	g_pitch = g_display.pitch / 4;
-	g_display.new_line = 0;
-
-
+	g_mouse.brush = 42;
+	g_mouse.brush_color = 0x00FF0000;
 
 	init_multi_screen();
 	PIC_remap(0x20, 0x28);
-	IRQ_clear_mask(1);
-	IRQ_clear_mask(0);
+	IRQ_clear_mask(IRQ_TIMER);
+	IRQ_clear_mask(IRQ_KEYBOARD);
+	IRQ_clear_mask(IRQ_SLAVE);
+	IRQ_clear_mask(IRQ_MOUSE);
 	idt_init();
 }
