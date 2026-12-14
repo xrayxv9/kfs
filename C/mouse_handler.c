@@ -91,6 +91,9 @@ void	mouse_handler(){
 		g_mouse.packet[2] = byte;
 		g_mouse.cycle = 0;
 		mouse_apply_info();
+		if (g_mouse.left_click){
+			draw();
+		}
 	}
 	PIC_sendEOI(12);
 }
