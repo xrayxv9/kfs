@@ -100,7 +100,7 @@ uint32_t	ft_putstr(char *str, uint32_t color) {
 	char *start = str;
 
 	while(*str != 0) {
-		write_char(*str, color);
+		handle_char(*str, color);
 		str++;	
 	}
 	return str - start;	

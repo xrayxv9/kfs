@@ -42,9 +42,6 @@ void scroll() {
 	for (uint32_t y = 1; y < HEIGHT_CHAR_SCREEN; y++) {
 		for (uint32_t x = 0; x < WIDTH_CHAR_SCREEN; x++) {
 			c = g_current_window->characters[y][x];
-            if (c == 0 || c == '\n')
-				break;
-			
 			g_current_window->characters[y - 1][x] = c;
 			g_current_window->colors[y - 1][x] = g_current_window->colors[y][x];
 		}

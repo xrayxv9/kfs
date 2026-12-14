@@ -29,7 +29,7 @@ void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
 	g_display.writting_x = 0;
     g_display.writting_y = 0;
 	g_pitch = g_display.pitch / 4;
-	g_mouse.brush = 5;
+	g_mouse.brush = 42;
 	g_mouse.brush_color = 0x00FF0000;
 
 	init_multi_screen();

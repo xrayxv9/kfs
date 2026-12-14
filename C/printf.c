@@ -78,7 +78,7 @@ int	printf(const char *str, ...) {
 	while(*str != '\0') {
 		if (*str == '%') {
 			if (*(str + 1) == '%') {
-				write_char('%', WHITE);
+				handle_char('%', WHITE);
 				retlen++;
 			} else {
 				callfn fn = find(*(str + 1));
@@ -88,7 +88,7 @@ int	printf(const char *str, ...) {
 			}
 			str++;
 		} else {
-			write_char(*str, WHITE);
+			handle_char(*str, WHITE);
 			retlen++;	
 		}
 		str++;

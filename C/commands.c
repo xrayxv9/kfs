@@ -26,7 +26,7 @@ void 	handle_commands() {
 		printf("%s", args);
 	}else if (!strcmp(CONVERT("brush"), command)){
 		uint32_t num = atoi(args);
-		if (num % 2 == 0 && num <= 32){
+		if (num % 2 == 0 && num <= 42){
 			g_mouse.brush = num;
 			printf("Brush changed to %d\n", num);
 		}
@@ -38,17 +38,42 @@ void 	handle_commands() {
 			printf("You can see more info for each commande by typing /help <cmd>\n");
 			printf("/brush <size>: Changes the brush size\n");
 			printf("/color <hexa>: Gives the hexadecimal number of the color you want to draw with\n");
-			printf("/clear <flag>: clear the depending on the flag\n");
+			printf("/clear <flag>: clear the screen depending on the flag\n");
 		} else if (strcmp(CONVERT("brush"), args)){
 			printf("You can only put an even number as a brush size and under 42\n");
 		} else if (strcmp(CONVERT("color"), args)){
 			printf("Changes the color for the brush, has to start with 0x00\n");
+			printf("presets: red, green, cyan, yellow, pink, blue\n");
 		} else if (strcmp(CONVERT("clear"), args)){
 			printf("Clear the screen, if 'drawings' is provided, it only clears the drawings not the text");
 		} else {
 			printf("Unknown command");
 		}
-	}else {
+	} else if (!strcmp(CONVERT("color"), command)){
+		if (!strcmp(CONVERT("blue"), command)){
+			g_mouse.brush_color = 0x000000FF;
+		}
+		else if (!strcmp(CONVERT("red"), command)){
+			g_mouse.brush_color = 0x00FF0000;
+		}
+		else if (!strcmp(CONVERT("green"), command)){
+			g_mouse.brush_color = 0x0000FF00;
+		}
+		else if (!strcmp(CONVERT("yellow"), command)){
+			g_mouse.brush_color = 0x00FFFF00;
+		}
+		else if (!strcmp(CONVERT("cyan"), command)){
+			g_mouse.brush_color = 0x0000FFFF;
+		}
+		else if (!strcmp(CONVERT("pink"), command)){
+			g_mouse.brush_color = 0x00FF00FF;
+		}
+		else{
+			uint32_t num = atoi_hex(args);
+			g_mouse.brush_color = num;
+		}
+
+	} else {
 		printf("Unknown Command");
 	}
 }
