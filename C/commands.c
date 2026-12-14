@@ -18,13 +18,15 @@ void 	handle_commands() {
 
 	memmove(command, start_line + 1, cmd_len);
 	command[cmd_len - 1] = 0x0;
-	memmove(args, line + 1, args_len - 2);
-	args[args_len - 2] = 0x0;
+	if (args_len > 2){
+		memmove(args, line + 1, args_len - 2);
+		args[args_len - 2] = 0x0;
+	}else {
+		bzero(args, args_len);
+	}
 
 
-	if (!strcmp(CONVERT("img"), command)) {
-		printf("%s", args);
-	}else if (!strcmp(CONVERT("brush"), command)){
+	if (!strcmp(CONVERT("brush"), command)){
 		uint32_t num = atoi(args);
 		if (num % 2 == 0 && num <= 42){
 			g_mouse.brush = num;
