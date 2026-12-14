@@ -31,7 +31,7 @@ void display_screen(void)
 }
 
 void	refresh(){
-	cls(0, WIDTH, 0, HEIGHT);
+	cls(0, g_display.width, 0, g_display.height);
 	display_screen();
 }
 
@@ -132,6 +132,25 @@ void	display_mouse(uint32_t x, uint32_t y){
 	}
 }
 
+void erase_characters_buff() {
+	for (uint32_t y = 0; y < HEIGHT_CHAR_SCREEN; y++) {
+		bzero(g_current_window->characters[y], WIDTH_CHAR_SCREEN + 1);
+	}
+}
+
+void	clear(unsigned char *args) {
+	if (!strcmp(CONVERT("drawings"), args)) {
+		refresh();
+	} else {
+		cls(0, g_display.width, 0, g_display.height);	
+		g_display.writting_x = 0;
+		g_display.writting_y = 0;
+		g_display.cursor_x = 0;
+		g_display.cursor_y = 0;
+		erase_characters_buff();
+	}
+}
+
 void	draw(void)
 {
 	int32_t	half;
@@ -139,6 +158,7 @@ void	draw(void)
 	int32_t	py;
 
 	half = (int32_t)g_mouse.brush / 2;
+
 	refresh_mouse_pre_movement();
 	for (int32_t y = -half; y <= half; y++)
 	{

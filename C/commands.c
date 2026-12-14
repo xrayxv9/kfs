@@ -33,7 +33,9 @@ void 	handle_commands() {
 		else {
 			printf("Your number has to be even and inferior to 42\n");
 		}
-	}else if (!strcmp(CONVERT("help"), command)){
+	} else if (!strcmp(CONVERT("clear"), command)) {
+		clear(args);
+	} else if (!strcmp(CONVERT("help"), command)){
 		if (!*args){
 			printf("You can see more info for each commande by typing /help <cmd>\n");
 			printf("/brush <size>: Changes the brush size\n");
