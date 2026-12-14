@@ -52,6 +52,7 @@ void scroll() {
 		g_current_window->characters[HEIGHT_CHAR_SCREEN - 1][x] = 0x0;
 	}
 	
+	cls(0, g_display.width, g_display.height - CHAR_HEIGHT / 2, g_display.height);
 	shiftup_line_pixels_array(1);
 	refresh_post_movement();
 }
@@ -131,13 +132,22 @@ void	display_mouse(uint32_t x, uint32_t y){
 	}
 }
 
-void	draw(){
+void	draw(void)
+{
+	int32_t	half;
+	int32_t	px;
+	int32_t	py;
+
+	half = (int32_t)g_mouse.brush / 2;
 	refresh_mouse_pre_movement();
-	for (int32_t y =  0 - g_mouse.brush / 2; y <= g_mouse.brush / 2; y++){
-		for (int32_t x = 0 - g_mouse.brush / 2; x <= g_mouse.brush / 2; x++){
-			if ((int32_t)g_mouse.x + x >= 0x0 && (int32_t)g_mouse.y + y >= 0x0){
-				put_pixel(g_mouse.x + x, g_mouse.y + y, g_mouse.brush_color);
-			}
+	for (int32_t y = -half; y <= half; y++)
+	{
+		for (int32_t x = -half; x <= half; x++)
+		{
+			px = (int32_t)g_mouse.x + x;
+			py = (int32_t)g_mouse.y + y;
+			if (px >= 0 && py >= 0 && px < (int32_t)WIDTH && py < (int32_t)HEIGHT)
+				put_pixel((uint32_t)px, (uint32_t)py, g_mouse.brush_color);
 		}
 	}
 	refresh_post_movement();
