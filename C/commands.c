@@ -18,8 +18,8 @@ void 	handle_commands() {
 
 	memmove(command, start_line + 1, cmd_len);
 	command[cmd_len - 1] = 0x0;
-	memmove(args, start_line + cmd_len + 1, args_len);
-	args[args_len - 1] = 0x0;
+	memmove(args, line + 1, args_len - 2);
+	args[args_len - 2] = 0x0;
 
 
 	if (!strcmp(CONVERT("img"), command)) {
@@ -39,33 +39,33 @@ void 	handle_commands() {
 			printf("/brush <size>: Changes the brush size\n");
 			printf("/color <hexa>: Gives the hexadecimal number of the color you want to draw with\n");
 			printf("/clear <flag>: clear the screen depending on the flag\n");
-		} else if (strcmp(CONVERT("brush"), args)){
+		} else if (!strcmp(CONVERT("brush"), args)){
 			printf("You can only put an even number as a brush size and under 42\n");
-		} else if (strcmp(CONVERT("color"), args)){
+		} else if (!strcmp(CONVERT("color"), args)){
 			printf("Changes the color for the brush, has to start with 0x00\n");
 			printf("presets: red, green, cyan, yellow, pink, blue\n");
-		} else if (strcmp(CONVERT("clear"), args)){
-			printf("Clear the screen, if 'drawings' is provided, it only clears the drawings not the text");
+		} else if (!strcmp(CONVERT("clear"), args)){
+			printf("Clear the screen, if 'drawings' is provided, it only clears the drawings not the text\n");
 		} else {
-			printf("Unknown command");
+			printf("Unknown command\n");
 		}
 	} else if (!strcmp(CONVERT("color"), command)){
-		if (!strcmp(CONVERT("blue"), command)){
+		if (!strcmp(CONVERT("blue"), args)){
 			g_mouse.brush_color = 0x000000FF;
 		}
-		else if (!strcmp(CONVERT("red"), command)){
+		else if (!strcmp(CONVERT("red"), args)){
 			g_mouse.brush_color = 0x00FF0000;
 		}
-		else if (!strcmp(CONVERT("green"), command)){
+		else if (!strcmp(CONVERT("green"), args)){
 			g_mouse.brush_color = 0x0000FF00;
 		}
-		else if (!strcmp(CONVERT("yellow"), command)){
+		else if (!strcmp(CONVERT("yellow"), args)){
 			g_mouse.brush_color = 0x00FFFF00;
 		}
-		else if (!strcmp(CONVERT("cyan"), command)){
+		else if (!strcmp(CONVERT("cyan"), args)){
 			g_mouse.brush_color = 0x0000FFFF;
 		}
-		else if (!strcmp(CONVERT("pink"), command)){
+		else if (!strcmp(CONVERT("pink"), args)){
 			g_mouse.brush_color = 0x00FF00FF;
 		}
 		else{
