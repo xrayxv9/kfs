@@ -139,6 +139,7 @@ void erase_characters_buff() {
 }
 
 void	clear(unsigned char *args) {
+	refresh_mouse_pre_movement();
 	if (!strcmp(CONVERT("drawings"), args)) {
 		refresh();
 	} else {
@@ -149,6 +150,7 @@ void	clear(unsigned char *args) {
 		g_display.cursor_y = 0;
 		erase_characters_buff();
 	}
+	refresh_post_movement();
 }
 
 void	draw(void)
