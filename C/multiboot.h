@@ -40,6 +40,7 @@ extern char _binary_Lat15_Terminus16_psf_size[];
 /****************************************/
 
 #define CHECK_FLAG(flags,bit)   ((flags) & (1 << (bit)))
+#define CONVERT(chain) ((uint8_t * ) chain)
 
 /****************************************/
 /*				DEFINE					*/
@@ -294,6 +295,8 @@ typedef struct{
 	uint32_t	colors[16][8];
 	int32_t		saved_y;
 	int32_t		saved_x;
+	int8_t		brush;
+	uint32_t	brush_color;
 } t_mouse;
 
 
@@ -351,5 +354,9 @@ void		display_back(uint32_t x, uint32_t y, uint32_t colors[16][8]);
 void		refresh_post_movement();
 void		refresh_mouse_pre_movement();
 void		handle_commands();
+void		draw();
+int			atoi(uint8_t *txt);
+
+
 
 #endif
