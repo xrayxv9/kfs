@@ -94,6 +94,10 @@ void	mouse_handler(){
 		if (g_mouse.left_click){
 			draw();
 		}
+		if (g_mouse.right_click){
+			eraser();
+		}
+
 	}
 	PIC_sendEOI(12);
 }

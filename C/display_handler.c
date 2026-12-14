@@ -146,6 +146,18 @@ void	draw(){
 	refresh_post_movement();
 }
 
+void	eraser(){
+	refresh_mouse_pre_movement();
+	for (int32_t y =  0 - g_mouse.brush / 2; y <= g_mouse.brush / 2; y++){
+		for (int32_t x = 0 - g_mouse.brush / 2; x <= g_mouse.brush / 2; x++){
+			if ((int32_t)g_mouse.x + x >= 0x0 && (int32_t)g_mouse.y + y >= 0x0){
+				put_pixel(g_mouse.x + x, g_mouse.y + y, BLACK);
+			}
+		}
+	}
+	refresh_post_movement();
+}
+
 void	display_back(uint32_t x, uint32_t y, uint32_t colors[16][8]){
 	for (uint8_t virtual_y = 0; virtual_y < CHAR_HEIGHT; virtual_y++){
 		for (uint8_t virtual_x = 0; virtual_x  < CHAR_WIDTH; virtual_x++){

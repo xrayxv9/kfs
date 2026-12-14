@@ -356,6 +356,7 @@ void		refresh_mouse_pre_movement();
 void		handle_commands();
 void		draw();
 int			atoi(uint8_t *txt);
+void		eraser();
 
 
 
