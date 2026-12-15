@@ -1,7 +1,7 @@
 # ==========================================
 # Configuration Variables
 # ==========================================
-OS_NAME = kfs1
+OS_NAME = kfs2
 
 
 # Toolchain
@@ -36,7 +36,8 @@ C_KERNEL = kernel.c \
 		   buffer.c \
 		   mouse_handler.c \
 		   commands.c \
-		   atoi.c
+		   atoi.c \
+		   gdt_handler.c
 
 ASM_INT = interrupt.s \
 		  strlen.s \
@@ -44,7 +45,9 @@ ASM_INT = interrupt.s \
 		  calc_len.s \
 		  bzero.s \
 		  memmove.s \
-		  strcmp.s
+		  strcmp.s \
+		  gdt_flush.s
+		  
 FONT_FILE = Lat15-Terminus16.psf
 HEADERS = $(C_PATH)multiboot.h
 
@@ -68,7 +71,7 @@ FONT_OBJ = $(addprefix $(OBJ_PATH), $(OBJ_FONT))
 
 # Output Binaries
 KERNEL_BIN = $(OS_NAME)
-ISO_IMAGE = github_$(OS_NAME)_iso/$(OS_NAME).iso
+ISO_IMAGE = github_iso/$(OS_NAME).iso
 ISODIR = isodir
 
 # ==========================================
