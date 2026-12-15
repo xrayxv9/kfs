@@ -32,6 +32,8 @@ void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
 	g_mouse.brush = 42;
 	g_mouse.brush_color = 0x00FF0000;
 
+	printk();
+
 	init_multi_screen();
 	PIC_remap(0x20, 0x28);
 	IRQ_clear_mask(IRQ_TIMER);

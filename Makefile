@@ -36,7 +36,8 @@ C_KERNEL = kernel.c \
 		   buffer.c \
 		   mouse_handler.c \
 		   commands.c \
-		   atoi.c
+		   atoi.c \
+		   printk.c 
 
 ASM_INT = interrupt.s \
 		  strlen.s \
