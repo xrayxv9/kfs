@@ -2,4 +2,4 @@
 
 git add .
 git commit -m "automatic commit"
-git push github
+git push
