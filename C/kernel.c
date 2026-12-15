@@ -18,20 +18,9 @@ void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
     if (glyphs == 0x0){
 		return;
 	}
+	display_init(mbi, glyphs);
 
-	g_display.fb = (uint32_t *)(uintptr_t)mbi->framebuffer_addr;
-    g_display.pitch = mbi->framebuffer_pitch;
-    g_display.width = mbi->framebuffer_width;
-    g_display.height = mbi->framebuffer_height;
-    g_display.glyphs = glyphs;
-    g_display.cursor_x = 0;
-    g_display.cursor_y = 0;
-	g_display.writting_x = 0;
-    g_display.writting_y = 0;
-	g_pitch = g_display.pitch / 4;
-	g_mouse.brush = 42;
-	g_mouse.brush_color = 0x00FF0000;
-
+	init_gdt();
 	init_multi_screen();
 	PIC_remap(0x20, 0x28);
 	IRQ_clear_mask(IRQ_TIMER);
