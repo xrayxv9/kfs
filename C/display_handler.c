@@ -1,5 +1,22 @@
 #include "multiboot.h"
 
+void	display_init(struct multiboot_info *mbi, uint8_t *glyphs){
+	g_display.fb = (uint32_t *)(uintptr_t)mbi->framebuffer_addr;
+    g_display.pitch = mbi->framebuffer_pitch;
+    g_display.width = mbi->framebuffer_width;
+    g_display.height = mbi->framebuffer_height;
+    g_display.glyphs = glyphs;
+    g_display.cursor_x = 0;
+    g_display.cursor_y = 0;
+	g_display.writting_x = 0;
+    g_display.writting_y = 0;
+	g_pitch = g_display.pitch / 4;
+	g_mouse.brush = 42;
+	g_mouse.brush_color = 0x00FF0000;
+
+
+}
+
 void	cls(uint32_t coo_x_begin, uint32_t coo_x_end, uint32_t coo_y_begin, uint32_t coo_y_end){
 	for (uint32_t y = coo_y_begin; y < coo_y_end; y++){
 		for (uint32_t x = coo_x_begin; x < coo_x_end; x++){
