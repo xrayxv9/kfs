@@ -130,6 +130,12 @@ extern char _binary_Lat15_Terminus16_psf_size[];
 #define MOUSE_ACTIVATE_CMD		0xA8
 #define MOUSE_READ_CONFIG		0x20
 #define MOUSE_WRITE_CONFIG		0x60
+
+#define EXECUTABLE_AREA_RING_ZERO		0x9A
+#define READ_WRITE_AREA_RING_ZERO		0x92
+
+#define EXECUTABLE_AREA_RING_THREE		0xFA
+#define READ_WRITE_AREA_RING_THREE		0xF2
 /****************************************/
 /*				MACROS					*/
 /****************************************/
@@ -300,6 +306,17 @@ typedef struct{
 	uint32_t	brush_color;
 } t_mouse;
 
+typedef struct {
+    uint32_t base;
+    uint32_t limit;
+    uint8_t  access_byte;
+    uint8_t  flags;
+} gdt_entry_t;
+
+typedef struct __attribute__((packed)) {
+    uint16_t limit;
+    uint32_t base;
+} gdtr_t;
 
 /****************************************/
 /*				GLOBALS					*/
@@ -360,6 +377,9 @@ int			atoi(uint8_t *txt);
 void		eraser();
 uint32_t	atoi_hex(const uint8_t *txt);
 void		clear(unsigned char *args);
+void		display_init(struct multiboot_info *mbi, uint8_t *glyphs);
+void		init_gdt(void);
+void		gdt_flush(const gdtr_t *gdtr);
 
 
 
