@@ -18,7 +18,7 @@ void idt_set_descriptor(uint8_t vector, void* isr, uint8_t flags) {
 
     descriptor->isr_low        = (uint32_t)isr & 0xFFFF;
 	// code segment, the space to compute code in the kernel
-    descriptor->kernel_cs      = 0x10;
+    descriptor->kernel_cs      = 0x08;
     descriptor->attributes     = flags;
     descriptor->isr_high       = (uint32_t)isr >> 16;
     descriptor->reserved       = 0;
@@ -91,8 +91,8 @@ void idt_init() {
         idt_set_descriptor(vector, isr_stub_table[vector], 0x8E);
         vectors[vector] = true;
     }
-	idt_keyboard();
 	idt_timer();
+	idt_keyboard();
 	idt_mouse();
 
     __asm__ volatile ("lidt %0" : : "m"(idtr)); // load the new IDT
