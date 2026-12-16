@@ -268,6 +268,7 @@ typedef struct {
 	uint32_t	cursor_y;
 	uint8_t		characters[HEIGHT_CHAR_SCREEN][WIDTH_CHAR_SCREEN];
 	uint32_t	colors[HEIGHT_CHAR_SCREEN][WIDTH_CHAR_SCREEN];
+    uint32_t    *pixel_buff;
 	uint8_t		index;
 	uint8_t		written_line;
 	bool		init;
@@ -360,7 +361,11 @@ int			atoi(uint8_t *txt);
 void		eraser();
 uint32_t	atoi_hex(const uint8_t *txt);
 void		clear(unsigned char *args);
-void	printk(uint32_t printedLen);
+void	    printk(uint32_t printedLen);
+void        fill_current_window_pixel_buffer(void);
+void        fill_characters_current_window_pixel_buffer(uint8_t c, uint32_t color);
+
+
 
 
 #endif

@@ -99,6 +99,25 @@ void display_char(uint8_t c, uint32_t color) {
     }
 }
 
+void fill_characters_current_window_pixel_buffer(uint8_t c, uint32_t color) {
+	const uint8_t *glyph = g_display.glyphs + (uint32_t)c * g_display.char_size;
+
+	for (uint32_t row = 0; row < g_display.char_size; row++) {
+        uint8_t line = glyph[row];
+        uint32_t py = g_display.cursor_y + row;
+        if (py >= g_display.height)break ;
+
+        for (uint32_t col = 0; col < 8; col++) {
+            uint32_t px = g_display.cursor_x + col;
+            if (px >= g_display.width) break;
+
+            if (line & (1u << (7 - col))) {
+				g_current_window->pixel_buff[py * g_pitch + px] = color;
+            }
+        }
+    }
+}
+
 uint32_t	ft_putstr(char *str, uint32_t color) {
 	char *start = str;
 

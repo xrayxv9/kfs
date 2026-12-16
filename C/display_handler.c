@@ -3,7 +3,7 @@
 void	cls(uint32_t coo_x_begin, uint32_t coo_x_end, uint32_t coo_y_begin, uint32_t coo_y_end){
 	for (uint32_t y = coo_y_begin; y < coo_y_end; y++){
 		for (uint32_t x = coo_x_begin; x < coo_x_end; x++){
-			g_display.fb[y * (g_display.pitch / 4) + x] = BLACK;
+			put_pixel(x, y, BLACK); //watchout
 		}
 	}
 }
@@ -28,6 +28,23 @@ void display_screen(void)
 	
     g_display.cursor_x = saved_x;
     g_display.cursor_y = saved_y;
+}
+
+void fill_current_window_pixel_buffer(void)
+{
+	char c;
+	
+    for (uint32_t y = 0; y < HEIGHT_CHAR_SCREEN; y++) {
+        for (uint32_t x = 0; x < WIDTH_CHAR_SCREEN - 1; x++) {
+            c = g_current_window->characters[y][x];
+            if (c == 0 || c == '\n')
+                break;
+
+            g_display.cursor_x = x * CHAR_WIDTH;
+            g_display.cursor_y = y * g_display.char_size;
+			fill_characters_current_window_pixel_buffer(c, g_current_window->colors[y][x]);
+        }
+    }
 }
 
 void	refresh(){
@@ -59,6 +76,7 @@ void scroll() {
 
 void put_pixel(uint32_t x, uint32_t y, uint32_t color){
 	g_display.fb[y * g_pitch + x] = color;
+	g_current_window->pixel_buff[y * g_pitch + x] = color;
 }
 
 void shiftup_line_pixels_array(uint32_t nline) {
@@ -66,6 +84,7 @@ void shiftup_line_pixels_array(uint32_t nline) {
 	uint32_t remaining_pixels = lines_not_shifted * g_pitch * CHAR_HEIGHT;
 
 	memmove(g_display.fb, g_display.fb + g_pitch * CHAR_HEIGHT * nline, remaining_pixels * sizeof(*g_display.fb));
+	memmove(g_current_window->pixel_buff, g_current_window->pixel_buff + g_pitch * CHAR_HEIGHT * nline, remaining_pixels * sizeof(*g_current_window->pixel_buff));
 }
 
 void print_prompt(){
