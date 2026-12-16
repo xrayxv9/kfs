@@ -18,9 +18,8 @@ void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
     if (glyphs == 0x0){
 		return;
 	}
-	display_init(mbi, glyphs);
 
-	init_gdt();
+	display_init(mbi, glyphs);
 	init_multi_screen();
 	PIC_remap(0x20, 0x28);
 	IRQ_clear_mask(IRQ_TIMER);

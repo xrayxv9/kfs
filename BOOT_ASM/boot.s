@@ -1,4 +1,6 @@
 /* Declare constants for the multiboot header. */
+.extern gdt_flush
+
 .set ALIGN,    1<<0                             /* align loaded modules on page boundaries */
 .set MEMINFO,  1<<1                             /* provide memory map */
 .set VIDMODE,  1<<2                             /* request video mode / framebuffer */
@@ -95,6 +97,7 @@ _start:
         sub $8, %esp
         push %ebx
         push %eax
+		call gdt_flush
         call kernel_main
 
         /*
