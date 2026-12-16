@@ -136,9 +136,8 @@ extern char _binary_Lat15_Terminus16_psf_size[];
 
 #define EXECUTABLE_AREA_RING_THREE		0xFA
 #define READ_WRITE_AREA_RING_THREE		0xF2
-/****************************************/
-/*				MACROS					*/
-/****************************************/
+
+#define MAX_BUFFER_SIZE_ERASER			42
 
 
 /****************************************/
@@ -151,6 +150,11 @@ typedef enum {
 	TERTIARY_SCREEN,
 	TOTAL_SCREEN,
 } e_screens;
+
+typedef	enum {
+	CIRCLE = 0,
+	SQUARE,
+} e_shape;
 
 /****************************************/
 /*				TYPEDEF					*/
@@ -299,11 +303,13 @@ typedef struct{
 	uint8_t		right_click;
 	uint8_t		cycle;
 	uint8_t		packet[3];
-	uint32_t	colors[16][8];
+	uint32_t	colors[MAX_BUFFER_SIZE_ERASER][MAX_BUFFER_SIZE_ERASER];
 	int32_t		saved_y;
 	int32_t		saved_x;
 	int8_t		brush;
 	uint32_t	brush_color;
+	e_shape		shape;
+	bool		drawing_mode;
 } t_mouse;
 
 typedef struct {
@@ -368,7 +374,7 @@ void		up_arrow();
 void		down_arrow();
 void		shiftup_line_pixels_array(uint32_t nline);
 void		display_mouse(uint32_t x, uint32_t y);
-void		display_back(uint32_t x, uint32_t y, uint32_t colors[16][8]);
+void		display_back(uint32_t x, uint32_t y, uint32_t colors[MAX_BUFFER_SIZE_ERASER][MAX_BUFFER_SIZE_ERASER]);
 void		refresh_post_movement();
 void		refresh_mouse_pre_movement();
 void		handle_commands();
@@ -380,6 +386,9 @@ void		clear(unsigned char *args);
 void		display_init(struct multiboot_info *mbi, uint8_t *glyphs);
 void		init_gdt(void);
 void		gdt_flush(const gdtr_t *gdtr);
+void		display_outline_shapes();
+void		fill_shapes(bool eraser);
+
 
 
 
