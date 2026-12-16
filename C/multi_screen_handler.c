@@ -7,7 +7,30 @@ typedef enum direction {
 	RIGHT = 1,
 } direction;
 
-static uint32_t g_screen_pixel_buffers[TOTAL_SCREEN][WIDTH * HEIGHT];
+static uint32_t g_primary_screen_pixel_buffer[WIDTH * HEIGHT];
+static uint32_t g_secondary_screen_pixel_buffer[WIDTH * HEIGHT];
+static uint32_t g_tertiary_screen_pixel_buffer[WIDTH * HEIGHT];
+static uint32_t *const g_screen_pixel_buffers[TOTAL_SCREEN] = {
+	g_primary_screen_pixel_buffer,
+	g_secondary_screen_pixel_buffer,
+	g_tertiary_screen_pixel_buffer,
+};
+
+static struct {
+	direction direction;
+	uint32_t *old_buffer;
+	uint32_t *new_buffer;
+	uint32_t offset;
+	uint32_t step;
+	bool active;
+} g_screen_slide;
+
+static void copy_framebuffer_to_pixel_buffer(uint32_t *pixel_buffer) {
+	for (uint32_t y = 0; y < g_display.height; y++) {
+		memmove(pixel_buffer + y * g_display.width, g_display.fb + y * g_pitch,
+			g_display.width * sizeof(uint32_t));
+	}
+}
 
 void slide_screen(direction d, uint32_t *old_screen_pixel_buff, uint32_t *new_screen_pixel_buff) {
 	if (d != LEFT && d != RIGHT) {
@@ -15,38 +38,49 @@ void slide_screen(direction d, uint32_t *old_screen_pixel_buff, uint32_t *new_sc
 		return;
 	}
 
-	uint32_t step = g_display.width / 40;
-	if (step == 0) {
-		step = 1;
+	g_screen_slide.direction = d;
+	g_screen_slide.old_buffer = old_screen_pixel_buff;
+	g_screen_slide.new_buffer = new_screen_pixel_buff;
+	g_screen_slide.offset = 0;
+	g_screen_slide.step = g_display.width / 24;
+	g_screen_slide.step = g_screen_slide.step == 0 ? 1 : g_screen_slide.step;
+	g_screen_slide.active = true;
+}
+
+void update_screen_slide(void) {
+	if (!g_screen_slide.active) {
+		return;
 	}
 
-	for (uint32_t offset = 0; offset < g_display.width;) {
-		uint32_t move = g_display.width - offset;
-		if (move > step) {
-			move = step;
-		}
-		offset += move;
+	uint32_t move = g_display.width - g_screen_slide.offset;
+	if (move > g_screen_slide.step) {
+		move = g_screen_slide.step;
+	}
+	g_screen_slide.offset += move;
 
-		uint32_t old_width = g_display.width - offset;
-		for (uint32_t y = 0; y < g_display.height; y++) {
-			uint32_t *fb_line = g_display.fb + y * g_pitch;
-			uint32_t *old_line = old_screen_pixel_buff + y * g_pitch;
-			uint32_t *new_line = new_screen_pixel_buff + y * g_pitch;
+	uint32_t old_width = g_display.width - g_screen_slide.offset;
+	for (uint32_t y = 0; y < g_display.height; y++) {
+		uint32_t *fb_line = g_display.fb + y * g_pitch;
+		uint32_t *old_line = g_screen_slide.old_buffer + y * g_display.width;
+		uint32_t *new_line = g_screen_slide.new_buffer + y * g_display.width;
 
-			if (d == LEFT) {
-				memmove(fb_line, old_line + offset, old_width * sizeof(uint32_t));
-				memmove(fb_line + old_width, new_line, offset * sizeof(uint32_t));
-			} else {
-				memmove(fb_line + offset, old_line, old_width * sizeof(uint32_t));
-				memmove(fb_line, new_line + old_width, offset * sizeof(uint32_t));
-			}
+		if (g_screen_slide.direction == LEFT) {
+			memmove(fb_line, old_line + g_screen_slide.offset, old_width * sizeof(uint32_t));
+			memmove(fb_line + old_width, new_line, g_screen_slide.offset * sizeof(uint32_t));
+		} else {
+			memmove(fb_line + g_screen_slide.offset, old_line, old_width * sizeof(uint32_t));
+			memmove(fb_line, new_line + old_width, g_screen_slide.offset * sizeof(uint32_t));
 		}
+	}
+
+	if (g_screen_slide.offset == g_display.width) {
+		g_screen_slide.active = false;
 	}
 }
 
 void common_parts(direction d){
 	uint32_t *previous_pixel_buff = g_current_window->pixel_buff;
-	memmove(previous_pixel_buff, g_display.fb, g_pitch * g_display.height * sizeof(uint32_t));
+	copy_framebuffer_to_pixel_buffer(previous_pixel_buff);
 	g_current_window->writting_y = g_display.writting_y;
 	g_current_window->writting_x = g_display.writting_x;
 	g_current_window->cursor_y = g_display.cursor_y;
@@ -66,19 +100,18 @@ void common_parts(direction d){
 		print_prompt();
 		g_current_window->init = true;
 	}
-	memmove(g_current_window->pixel_buff, g_display.fb,
-		g_pitch * g_display.height * sizeof(uint32_t));
+	slide_screen(d, previous_pixel_buff, g_current_window->pixel_buff);
 }
 
 void switch_right_screen(){
-	if (g_current_screen != TERTIARY_SCREEN){
+	if (!g_screen_slide.active && g_current_screen != TERTIARY_SCREEN){
 		g_current_screen++;
 		common_parts(RIGHT);
 	}
 }
 
 void switch_left_screen(){
-	if (g_current_screen != PRIMARY_SCREEN){
+	if (!g_screen_slide.active && g_current_screen != PRIMARY_SCREEN){
 		g_current_screen--;
 		common_parts(LEFT);
 	}
@@ -88,7 +121,7 @@ void	init_multi_screen(){
 	uint32_t size_line = sizeof(g_all_windows[0].characters[0]);
 	for (uint32_t i = 0; i < 3; i++){
 		g_all_windows[i].pixel_buff = g_screen_pixel_buffers[i];
-		bzero(g_all_windows[i].pixel_buff, sizeof(g_screen_pixel_buffers[i]));
+		bzero(g_all_windows[i].pixel_buff, WIDTH * HEIGHT * sizeof(uint32_t));
 		for (uint32_t x = 0; x < HEIGHT_CHAR_SCREEN; x++){
 			bzero(g_all_windows[i].characters[x], size_line);
 			bzero(g_all_windows[i].colors[x], size_line);
@@ -106,10 +139,8 @@ void	init_multi_screen(){
 			g_all_windows[i].init = false;
 		}
 	}
-	memmove(g_all_windows[PRIMARY_SCREEN].pixel_buff, g_display.fb,
-		g_pitch * g_display.height * sizeof(uint32_t));
+	copy_framebuffer_to_pixel_buffer(g_all_windows[PRIMARY_SCREEN].pixel_buff);
 	printf("%s\n", ASCII);
 	print_prompt();
-	memmove(g_all_windows[PRIMARY_SCREEN].pixel_buff, g_display.fb,
-		g_pitch * g_display.height * sizeof(uint32_t));
+	copy_framebuffer_to_pixel_buffer(g_all_windows[PRIMARY_SCREEN].pixel_buff);
 }

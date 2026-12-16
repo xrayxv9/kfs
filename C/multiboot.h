@@ -337,6 +337,7 @@ void		bzero(void *dest, uint32_t size);
 void		scroll();
 void		switch_left_screen();
 void		switch_right_screen();
+void		update_screen_slide(void);
 void		refresh();
 void		timer_handler();
 void		mouse_handler();

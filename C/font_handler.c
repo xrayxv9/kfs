@@ -112,7 +112,7 @@ void fill_characters_current_window_pixel_buffer(uint8_t c, uint32_t color) {
             if (px >= g_display.width) break;
 
             if (line & (1u << (7 - col))) {
-				g_current_window->pixel_buff[py * g_pitch + px] = color;
+				g_current_window->pixel_buff[py * g_display.width + px] = color;
             }
         }
     }

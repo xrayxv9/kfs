@@ -96,6 +96,7 @@ void	reset_counter(){
 
 void	timer_handler(){
 	static bool hidden = true;
+	update_screen_slide();
 	if (counter == 60){
 		hidden ? print_cursor() : hide_cursor();
 		hidden = !hidden;

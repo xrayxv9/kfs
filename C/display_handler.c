@@ -76,15 +76,24 @@ void scroll() {
 
 void put_pixel(uint32_t x, uint32_t y, uint32_t color){
 	g_display.fb[y * g_pitch + x] = color;
-	g_current_window->pixel_buff[y * g_pitch + x] = color;
+	g_current_window->pixel_buff[y * g_display.width + x] = color;
 }
 
 void shiftup_line_pixels_array(uint32_t nline) {
-	uint32_t lines_not_shifted = HEIGHT_CHAR_SCREEN - nline;
-	uint32_t remaining_pixels = lines_not_shifted * g_pitch * CHAR_HEIGHT;
+	uint32_t pixel_offset = nline * CHAR_HEIGHT;
+	if (pixel_offset >= g_display.height) {
+		return;
+	}
 
-	memmove(g_display.fb, g_display.fb + g_pitch * CHAR_HEIGHT * nline, remaining_pixels * sizeof(*g_display.fb));
-	memmove(g_current_window->pixel_buff, g_current_window->pixel_buff + g_pitch * CHAR_HEIGHT * nline, remaining_pixels * sizeof(*g_current_window->pixel_buff));
+	uint32_t pixel_lines = g_display.height - pixel_offset;
+	uint32_t remaining_fb_pixels = pixel_lines * g_pitch;
+	uint32_t remaining_window_pixels = pixel_lines * g_display.width;
+
+	memmove(g_display.fb, g_display.fb + g_pitch * pixel_offset,
+		remaining_fb_pixels * sizeof(*g_display.fb));
+	memmove(g_current_window->pixel_buff,
+		g_current_window->pixel_buff + g_display.width * pixel_offset,
+		remaining_window_pixels * sizeof(*g_current_window->pixel_buff));
 }
 
 void print_prompt(){
