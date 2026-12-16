@@ -140,6 +140,9 @@ void	display_mouse(uint32_t x, uint32_t y){
 		{0, 0, 0, 0, 0, 0, 1, 1},
 		{0, 0, 0, 0, 0, 0, 0, 1},
 	};
+	if (!g_mouse.drawing_mode){
+		display_outline_shapes();
+	}
 	for (uint8_t virtual_y = 0; virtual_y < CHAR_HEIGHT; virtual_y++){
 		for (uint8_t virtual_x = 0; virtual_x  < CHAR_WIDTH; virtual_x++){
 			if (cursor[virtual_y][virtual_x] != 0){
@@ -172,42 +175,42 @@ void	clear(unsigned char *args) {
 
 void	draw(void)
 {
-	int32_t	half;
-	int32_t	px;
-	int32_t	py;
-
-	half = (int32_t)g_mouse.brush / 2;
-
 	refresh_mouse_pre_movement();
-	for (int32_t y = -half; y <= half; y++)
-	{
-		for (int32_t x = -half; x <= half; x++)
-		{
-			px = (int32_t)g_mouse.x + x;
-			py = (int32_t)g_mouse.y + y;
-			if (px >= 0 && py >= 0 && px < (int32_t)WIDTH && py < (int32_t)HEIGHT)
-				put_pixel((uint32_t)px, (uint32_t)py, g_mouse.brush_color);
-		}
-	}
+	fill_shapes(false);
 	refresh_post_movement();
 }
 
 void	eraser(){
 	refresh_mouse_pre_movement();
-	for (int32_t y =  0 - g_mouse.brush / 2; y <= g_mouse.brush / 2; y++){
-		for (int32_t x = 0 - g_mouse.brush / 2; x <= g_mouse.brush / 2; x++){
-			if ((int32_t)g_mouse.x + x >= 0x0 && (int32_t)g_mouse.y + y >= 0x0){
-				put_pixel(g_mouse.x + x, g_mouse.y + y, BLACK);
-			}
-		}
-	}
+	fill_shapes(true);
 	refresh_post_movement();
 }
 
-void	display_back(uint32_t x, uint32_t y, uint32_t colors[16][8]){
-	for (uint8_t virtual_y = 0; virtual_y < CHAR_HEIGHT; virtual_y++){
-		for (uint8_t virtual_x = 0; virtual_x  < CHAR_WIDTH; virtual_x++){
-			put_pixel(virtual_x + x, virtual_y + y, colors[virtual_y][virtual_x]);
+void	display_back(uint32_t x, uint32_t y, uint32_t colors[MAX_BUFFER_SIZE_ERASER][MAX_BUFFER_SIZE_ERASER]){
+	int32_t	begin_x;
+	int32_t	begin_y;
+	uint8_t	size_x;
+	uint8_t size_y;
+	int32_t	px;
+	int32_t	py;
+
+	if (g_mouse.drawing_mode){
+		size_x = CHAR_WIDTH;
+		size_y = CHAR_HEIGHT;
+		begin_x = 0;
+		begin_y = 0;
+	} else {
+		size_x = g_mouse.brush;
+		size_y = g_mouse.brush;
+		begin_x = 0 - size_x / 2;
+		begin_y = 0 - size_y / 2;
+	}
+	for (uint8_t virtual_y = 0; virtual_y < size_y; virtual_y++){
+		for (uint8_t virtual_x = 0; virtual_x < size_x; virtual_x++){
+			px = (int32_t)x + virtual_x + begin_x;
+			py = (int32_t)y + virtual_y + begin_y;
+			if (px >= 0 && py >= 0 && px < (int32_t)g_display.width && py < (int32_t)g_display.height)
+				put_pixel((uint32_t)px, (uint32_t)py, colors[virtual_y][virtual_x]);
 		}
 	}
 }
