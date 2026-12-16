@@ -37,7 +37,8 @@ C_KERNEL = kernel.c \
 		   mouse_handler.c \
 		   commands.c \
 		   atoi.c \
-		   gdt_handler.c
+		   gdt_handler.c \
+		   shapes.c
 
 ASM_INT = interrupt.s \
 		  strlen.s \

@@ -1,11 +1,35 @@
 #include "multiboot.h"
 
 void	save_color(){
+	int32_t begin_x;
+	int32_t begin_y;
+	uint8_t	size_x;
+	uint8_t size_y;
+	int32_t		px;
+	int32_t		py;
+
+	if (g_mouse.drawing_mode){
+		begin_x = 0;
+		begin_y = 0;
+		size_x = CHAR_WIDTH;
+		size_y = CHAR_HEIGHT;
+	} else{
+		size_x = g_mouse.brush;
+		size_y = g_mouse.brush;
+		begin_x = 0 - size_x / 2;
+		begin_y = 0 - size_y / 2;
+	}
 	g_mouse.saved_x = g_mouse.x;
 	g_mouse.saved_y = g_mouse.y;
-	for (uint8_t virtual_y = 0; virtual_y < CHAR_HEIGHT; virtual_y++){
-		for (uint8_t virtual_x = 0; virtual_x  < CHAR_WIDTH; virtual_x++){
-			g_mouse.colors[virtual_y][virtual_x] = g_display.fb[ (virtual_y + g_mouse.y ) * g_pitch + (virtual_x + g_mouse.x)];
+	for (uint8_t virtual_y = 0; virtual_y < size_y; virtual_y++){
+		for (uint8_t virtual_x = 0; virtual_x < size_x; virtual_x++){
+			px = (int32_t)g_mouse.x + virtual_x + begin_x;
+			py = (int32_t)g_mouse.y + virtual_y + begin_y;
+			if (px >= 0 && py >= 0 && px < (int32_t)g_display.width
+				&& py < (int32_t)g_display.height)
+				g_mouse.colors[virtual_y][virtual_x] = g_display.fb[(uint32_t)py * g_pitch + (uint32_t)px];
+			else
+				g_mouse.colors[virtual_y][virtual_x] = 0;
 		}
 	}
 }
@@ -76,6 +100,8 @@ void	refresh_post_movement(){
 }
 
 void	mouse_handler(){
+	static	bool mouse_left_click = false;
+	static	bool mouse_right_click = false;
 	uint8_t	byte;
 
 	byte = inb(MOUSE_DATA_PORT);
@@ -92,11 +118,25 @@ void	mouse_handler(){
 		g_mouse.cycle = 0;
 		mouse_apply_info();
 		if (g_mouse.left_click){
-			draw();
+			if (g_mouse.drawing_mode)
+				draw();
+			else
+				eraser();
+			mouse_left_click = true;
 		}
-		if (g_mouse.right_click){
-			eraser();
+		else if (g_mouse.right_click){
+			mouse_right_click = true;
 		}
+		else if (mouse_left_click && !g_mouse.left_click){
+			mouse_left_click = false;
+		}
+		else if (mouse_right_click && !g_mouse.right_click){
+			refresh_mouse_pre_movement();
+			mouse_right_click = false;
+			g_mouse.drawing_mode = !g_mouse.drawing_mode;
+			refresh_post_movement();
+		}
+
 
 	}
 	PIC_sendEOI(12);
