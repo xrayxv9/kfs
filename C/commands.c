@@ -88,6 +88,9 @@ void 	handle_commands() {
 			g_mouse.shape = CIRCLE;
 			printf("shape changed to circle\n");
 		}
+	} else if (!strcmp(CONVERT("print"), command)){
+		printf("number 0: %d\n", 0);
+		printf("number 10: %d\n", 10);
 	}
 	else {
 		printf("Unknown Command\n");

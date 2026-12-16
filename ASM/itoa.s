@@ -53,8 +53,10 @@ itoa:
 	movzx	edx, byte [ebx + edi]
     mov     byte [esi + eax], dl
 	sub		dword [ebp + 16], 1
-	
-	mov		eax, [ebp + 12]    ; valeur de retour : buffer
+
+	mov		eax, [ebp + 16]
+	inc		eax
+	lea		eax, [esi + eax]    ; valeur de retour : buffer
 	add		esp, 4             ; retire la longueur sauvegardée
 	pop		edi
 	pop		esi
