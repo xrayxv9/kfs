@@ -1,21 +1,31 @@
 #include "multiboot.h"
 
-inline void	printk(uint32_t printedLen) {
-	uint32_t    ebp;
-	uint32_t    esp;
-	
-	__asm__ volatile ("mov %%esp, %0" : "=r"(esp));
-	__asm__ volatile ("mov %%ebp, %0" : "=r"(ebp));
+extern uint8_t stack_bottom[];
+extern uint8_t stack_top[];
 
-	uint32_t stack_len = ebp - esp;
-	if (printedLen > stack_len) {
-		printf("The asked printedLen is greater than the actual stack len. Asked %d in len of %d\n", printedLen, stack_len);
+void	printk(uint32_t printedLen) {
+	uint32_t esp;
+	__asm__ volatile ("mov %%esp, %0" : "=r"(esp));
+
+	uint32_t bottom = (uint32_t)stack_bottom;
+	uint32_t top = (uint32_t)stack_top;
+	if (esp < bottom || esp > top) {
+		printf("ESP %x is outside kernel stack bounds %x-%x\n", esp, bottom, top);
 		return;
 	}
 
-	printf("esp: %p    ebp: %p    stack_len: %d    asked_printlen: %d\n", &esp, &ebp, stack_len, printedLen);
+	uint32_t available = top - esp;
+	if (printedLen > available) {
+		printf("Asked length %x exceeds available stack bytes %d\n", printedLen, available);
+		return;
+	}
 
-	for (; esp < ebp; esp += 8) {
-		printf("esp addr: %x, esp value: %x, esp ascii: %c\n", &esp, esp, esp);
+	printf("ESP: %x    stack: %x-%x    available: %d    asked: %d\n", esp, bottom, top, available, printedLen);
+
+	uint8_t *stack = (uint8_t *)esp;
+	for (uint32_t i = 0; i < printedLen; i++) {
+		uint8_t value = stack[i];
+		char ascii = (value >= 32 && value <= 126) ? (char)value : '.';
+		printf("addr: %x    value: %x    ascii: %c\n", esp + i, (uint32_t)value, ascii);
 	}
 }
