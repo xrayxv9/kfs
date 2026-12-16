@@ -76,8 +76,9 @@ void 	handle_commands() {
 			uint32_t num = atoi_hex(args);
 			g_mouse.brush_color = num;
 		}
-
+	} else if (!strcmp(CONVERT("printk"), command)) {
+		printk(atoi(args));
 	} else {
-		printf("Unknown Command");
+		printf("Unknown Command\n");
 	}
 }

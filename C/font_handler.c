@@ -102,7 +102,7 @@ void display_char(uint8_t c, uint32_t color) {
 uint32_t	ft_putstr(char *str, uint32_t color) {
 	char *start = str;
 
-	while(*str != 0) {
+	while(*str) {
 		handle_char(*str, color);
 		str++;	
 	}

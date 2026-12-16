@@ -360,7 +360,7 @@ int			atoi(uint8_t *txt);
 void		eraser();
 uint32_t	atoi_hex(const uint8_t *txt);
 void		clear(unsigned char *args);
-void		printk(void);
+void	printk(uint32_t printedLen);
 
 
 #endif
