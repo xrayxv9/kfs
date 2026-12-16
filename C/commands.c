@@ -43,6 +43,7 @@ void 	handle_commands() {
 			printf("/brush <size>: Changes the brush size\n");
 			printf("/color <hexa>: Gives the hexadecimal number of the color you want to draw with\n");
 			printf("/clear <flag>: clear the screen depending on the flag\n");
+			printf("/shape <name>: Changes the shape of your brush\n");
 		} else if (!strcmp(CONVERT("brush"), args)){
 			printf("You can only put an even number as a brush size and under 42\n");
 		} else if (!strcmp(CONVERT("color"), args)){
@@ -50,6 +51,8 @@ void 	handle_commands() {
 			printf("presets: red, green, cyan, yellow, pink, blue\n");
 		} else if (!strcmp(CONVERT("clear"), args)){
 			printf("Clear the screen, if 'drawings' is provided, it only clears the drawings not the text\n");
+		} else if (!strcmp(CONVERT("clear"), args)){
+			printf("Changes the brush to either square or the default circle\n");
 		} else {
 			printf("Unknown command\n");
 		}
@@ -76,8 +79,17 @@ void 	handle_commands() {
 			uint32_t num = atoi_hex(args);
 			g_mouse.brush_color = num;
 		}
-
-	} else {
-		printf("Unknown Command");
+	} else if (!strcmp(CONVERT("shape"), command)){
+		if (!strcmp(CONVERT("square"), args)){
+			g_mouse.shape = SQUARE;
+			printf("shape changed to square\n");
+		}
+		else{
+			g_mouse.shape = CIRCLE;
+			printf("shape changed to circle\n");
+		}
+	}
+	else {
+		printf("Unknown Command\n");
 	}
 }
