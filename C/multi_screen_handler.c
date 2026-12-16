@@ -25,6 +25,18 @@ static struct {
 	bool active;
 } g_screen_slide;
 
+bool is_screen_sliding(void) {
+	return g_screen_slide.active;
+}
+
+/* Copies 4 bytes at a time (rep movsl) instead of byte per byte: a full frame is ~8 MB */
+static inline void copy_pixels(uint32_t *dst, const uint32_t *src, uint32_t count) {
+	__asm__ volatile ("cld; rep movsl"
+		: "+D"(dst), "+S"(src), "+c"(count)
+		:
+		: "memory");
+}
+
 static void copy_framebuffer_to_pixel_buffer(uint32_t *pixel_buffer) {
 	for (uint32_t y = 0; y < g_display.height; y++) {
 		memmove(pixel_buffer + y * g_display.width, g_display.fb + y * g_pitch,
@@ -58,6 +70,13 @@ void update_screen_slide(void) {
 	}
 	g_screen_slide.offset += move;
 
+	/* Last frame: no IRQ must write into the new buffer between the copy and the end
+	 * of the slide, otherwise that pixel would never reach the framebuffer */
+	bool last_frame = g_screen_slide.offset == g_display.width;
+	if (last_frame) {
+		__asm__ volatile ("cli" ::: "memory");
+	}
+
 	uint32_t old_width = g_display.width - g_screen_slide.offset;
 	for (uint32_t y = 0; y < g_display.height; y++) {
 		uint32_t *fb_line = g_display.fb + y * g_pitch;
@@ -65,22 +84,25 @@ void update_screen_slide(void) {
 		uint32_t *new_line = g_screen_slide.new_buffer + y * g_display.width;
 
 		if (g_screen_slide.direction == LEFT) {
-			memmove(fb_line, old_line + g_screen_slide.offset, old_width * sizeof(uint32_t));
-			memmove(fb_line + old_width, new_line, g_screen_slide.offset * sizeof(uint32_t));
+			copy_pixels(fb_line, old_line + g_screen_slide.offset, old_width);
+			copy_pixels(fb_line + old_width, new_line, g_screen_slide.offset);
 		} else {
-			memmove(fb_line + g_screen_slide.offset, old_line, old_width * sizeof(uint32_t));
-			memmove(fb_line, new_line + old_width, g_screen_slide.offset * sizeof(uint32_t));
+			copy_pixels(fb_line + g_screen_slide.offset, old_line, old_width);
+			copy_pixels(fb_line, new_line + old_width, g_screen_slide.offset);
 		}
 	}
 
-	if (g_screen_slide.offset == g_display.width) {
+	if (last_frame) {
 		g_screen_slide.active = false;
+		__asm__ volatile ("sti" ::: "memory");
 	}
 }
 
 void common_parts(direction d){
+	/* put_pixel already mirrors every pixel into pixel_buff: no need to read back the
+	 * framebuffer (slow). Hide the blinking cursor so it is not frozen on the old screen */
+	hide_cursor();
 	uint32_t *previous_pixel_buff = g_current_window->pixel_buff;
-	copy_framebuffer_to_pixel_buffer(previous_pixel_buff);
 	g_current_window->writting_y = g_display.writting_y;
 	g_current_window->writting_x = g_display.writting_x;
 	g_current_window->cursor_y = g_display.cursor_y;
@@ -93,14 +115,14 @@ void common_parts(direction d){
 	g_display.writting_x = g_current_window->writting_x;
 	g_display.writting_y = g_current_window->writting_y;
 
-	fill_current_window_pixel_buffer();
+	/* Start the slide first: while it is active put_pixel only writes into the
+	 * new window's buffer, so the prompt is drawn off-screen and revealed by the slide */
 	slide_screen(d, previous_pixel_buff, g_current_window->pixel_buff);
 
 	if (!g_current_window->init){
 		print_prompt();
 		g_current_window->init = true;
 	}
-	slide_screen(d, previous_pixel_buff, g_current_window->pixel_buff);
 }
 
 void switch_right_screen(){

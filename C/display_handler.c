@@ -75,7 +75,10 @@ void scroll() {
 }
 
 void put_pixel(uint32_t x, uint32_t y, uint32_t color){
-	g_display.fb[y * g_pitch + x] = color;
+	/* During a slide the framebuffer belongs to the animation: only draw off-screen */
+	if (!is_screen_sliding()){
+		g_display.fb[y * g_pitch + x] = color;
+	}
 	g_current_window->pixel_buff[y * g_display.width + x] = color;
 }
 

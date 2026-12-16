@@ -59,7 +59,7 @@ extern char _binary_Lat15_Terminus16_psf_size[];
 #define CTRL_SCANCODE				0x1D
 #define CTRL_SCANCODE_RELEASE		0x9D
 #define ALT_SCANCODE				0x38
-#define ALT_SCANCODE_RELEASE		0xD8
+#define ALT_SCANCODE_RELEASE		0xB8	/* 0x38 | 0x80 */
 
 #define LEFT_ARROW_SCANCODE			0x4B
 #define LEFT_ARROW_SCANCODE_RELEASE 0xCB
@@ -311,6 +311,7 @@ extern multi_screen	g_all_windows[TOTAL_SCREEN];
 extern multi_screen	*g_current_window;
 extern uint32_t		g_pitch;
 extern t_mouse		g_mouse;
+extern volatile uint32_t	g_ticks;
 
 
 /****************************************/
@@ -338,6 +339,7 @@ void		scroll();
 void		switch_left_screen();
 void		switch_right_screen();
 void		update_screen_slide(void);
+bool		is_screen_sliding(void);
 void		refresh();
 void		timer_handler();
 void		mouse_handler();
