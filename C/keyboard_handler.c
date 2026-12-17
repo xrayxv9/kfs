@@ -75,8 +75,6 @@ bool	special_cases(uint8_t scancode){
 	return false;
 }
 
-
-
 void keyboard_handler(void) {
     uint8_t scancode = inb(0x60);
 
@@ -89,7 +87,11 @@ void keyboard_handler(void) {
     if (extended) {
         extended = false;
 
-		if (alt && ctrl && scancode == LEFT_ARROW_SCANCODE){
+		if (g_screen_slide.active){
+			PIC_sendEOI(1);
+			return ;
+		}
+		else if (alt && ctrl && scancode == LEFT_ARROW_SCANCODE){
 			switch_left_screen();
 		} else if (alt && ctrl && scancode == RIGHT_ARROW_SCANCODE){
 			switch_right_screen();
