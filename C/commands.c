@@ -43,6 +43,7 @@ void 	handle_commands() {
 			printf("/brush <size>: Changes the brush size\n");
 			printf("/color <hexa>: Gives the hexadecimal number of the color you want to draw with\n");
 			printf("/clear <flag>: clear the screen depending on the flag\n");
+			printf("/printk <number>: prints the stack\n");
 		} else if (!strcmp(CONVERT("brush"), args)){
 			printf("You can only put an even number as a brush size and under 42\n");
 		} else if (!strcmp(CONVERT("color"), args)){
@@ -50,6 +51,8 @@ void 	handle_commands() {
 			printf("presets: red, green, cyan, yellow, pink, blue\n");
 		} else if (!strcmp(CONVERT("clear"), args)){
 			printf("Clear the screen, if 'drawings' is provided, it only clears the drawings not the text\n");
+		} else if (!strcmp(CONVERT("printk"), args)){
+			printf("Prints *number* of addresse and values in the whole stack.\n");
 		} else {
 			printf("Unknown command\n");
 		}
