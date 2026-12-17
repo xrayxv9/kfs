@@ -53,15 +53,10 @@ void	refresh(){
 }
 
 void scroll() {
-	uint8_t	c;
-
 	refresh_mouse_pre_movement();
 	for (uint32_t y = 1; y < HEIGHT_CHAR_SCREEN; y++) {
-		for (uint32_t x = 0; x < WIDTH_CHAR_SCREEN; x++) {
-			c = g_current_window->characters[y][x];
-			g_current_window->characters[y - 1][x] = c;
-			g_current_window->colors[y - 1][x] = g_current_window->colors[y][x];
-		}
+		memmove(g_current_window->characters[y - 1], g_current_window->characters[y], WIDTH_CHAR_SCREEN);
+		memmove(g_current_window->colors[y - 1], g_current_window->colors[y], WIDTH_CHAR_SCREEN);
 	}
 
 	//Clear the last screen row
