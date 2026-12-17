@@ -1,29 +1,5 @@
 #include "multiboot.h"
-
-static uint8_t g_current_screen = PRIMARY_SCREEN;
-
-typedef enum direction {
-	LEFT = 0,
-	RIGHT = 1,
-} direction;
-
-static uint32_t g_primary_screen_pixel_buffer[WIDTH * HEIGHT];
-static uint32_t g_secondary_screen_pixel_buffer[WIDTH * HEIGHT];
-static uint32_t g_tertiary_screen_pixel_buffer[WIDTH * HEIGHT];
-static uint32_t *const g_screen_pixel_buffers[TOTAL_SCREEN] = {
-	g_primary_screen_pixel_buffer,
-	g_secondary_screen_pixel_buffer,
-	g_tertiary_screen_pixel_buffer,
-};
-
-static struct {
-	direction direction;
-	uint32_t *old_buffer;
-	uint32_t *new_buffer;
-	uint32_t offset;
-	uint32_t step;
-	bool active;
-} g_screen_slide;
+#include <stdbool.h>
 
 bool is_screen_sliding(void) {
 	return g_screen_slide.active;
@@ -54,15 +30,12 @@ void slide_screen(direction d, uint32_t *old_screen_pixel_buff, uint32_t *new_sc
 	g_screen_slide.old_buffer = old_screen_pixel_buff;
 	g_screen_slide.new_buffer = new_screen_pixel_buff;
 	g_screen_slide.offset = 0;
-	g_screen_slide.step = g_display.width / 24;
+	g_screen_slide.step = g_display.width / 36;
 	g_screen_slide.step = g_screen_slide.step == 0 ? 1 : g_screen_slide.step;
 	g_screen_slide.active = true;
 }
 
 void update_screen_slide(void) {
-	if (!g_screen_slide.active) {
-		return;
-	}
 
 	uint32_t move = g_display.width - g_screen_slide.offset;
 	if (move > g_screen_slide.step) {
@@ -83,7 +56,7 @@ void update_screen_slide(void) {
 		uint32_t *old_line = g_screen_slide.old_buffer + y * g_display.width;
 		uint32_t *new_line = g_screen_slide.new_buffer + y * g_display.width;
 
-		if (g_screen_slide.direction == LEFT) {
+		if (g_screen_slide.direction == RIGHT) {
 			copy_pixels(fb_line, old_line + g_screen_slide.offset, old_width);
 			copy_pixels(fb_line + old_width, new_line, g_screen_slide.offset);
 		} else {
@@ -118,6 +91,18 @@ void common_parts(direction d){
 	/* Start the slide first: while it is active put_pixel only writes into the
 	 * new window's buffer, so the prompt is drawn off-screen and revealed by the slide */
 	slide_screen(d, previous_pixel_buff, g_current_window->pixel_buff);
+	bool last_frame = g_screen_slide.offset == g_display.width;
+
+	while (!last_frame){
+		g_screen_slide.active = true;
+		IRQ_set_mask(IRQ_MOUSE);
+		refresh_mouse_pre_movement();
+		update_screen_slide();
+		last_frame = g_screen_slide.offset == g_display.width;
+		IRQ_clear_mask(IRQ_MOUSE);
+		refresh_post_movement();
+		g_screen_slide.active = false;
+	}
 
 	if (!g_current_window->init){
 		print_prompt();
