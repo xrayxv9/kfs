@@ -114,7 +114,7 @@ void keyboard_handler(void) {
 	}
 	if (!(scancode & 0x80)) {
         char c = scancode_to_char(scancode);
-        if ((c != 0 && g_display.cursor_x < WIDTH - 8) || (c == '\n' && g_display.cursor_x >= WIDTH - 8)) {
+        if ((c != 0 && g_display.cursor_x < WIDTH - 8) || (c == '\n' && g_display.cursor_x >= WIDTH - 8) || (c == '\b' && g_display.cursor_x >= WIDTH - 8)) {
             hide_cursor();
 			handle_char(c, WHITE);
 			print_cursor();

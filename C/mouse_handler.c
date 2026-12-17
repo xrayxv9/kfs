@@ -16,8 +16,8 @@ void	save_color(){
 	} else{
 		size_x = g_mouse.brush;
 		size_y = g_mouse.brush;
-		begin_x = 0 - size_x / 2;
-		begin_y = 0 - size_y / 2;
+		begin_x = 0 - (size_x >> 1);
+		begin_y = 0 - (size_y >> 1);
 	}
 	g_mouse.saved_x = g_mouse.x;
 	g_mouse.saved_y = g_mouse.y;

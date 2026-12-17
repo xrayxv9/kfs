@@ -10,7 +10,7 @@ void	display_init(struct multiboot_info *mbi, uint8_t *glyphs){
     g_display.cursor_y = 0;
 	g_display.writting_x = 0;
     g_display.writting_y = 0;
-	g_pitch = g_display.pitch / 4;
+	g_pitch = g_display.pitch >> 2;
 	g_mouse.brush = 42;
 	g_mouse.brush_color = 0x00FF0000;
 
@@ -20,7 +20,7 @@ void	display_init(struct multiboot_info *mbi, uint8_t *glyphs){
 void	cls(uint32_t coo_x_begin, uint32_t coo_x_end, uint32_t coo_y_begin, uint32_t coo_y_end){
 	for (uint32_t y = coo_y_begin; y < coo_y_end; y++){
 		for (uint32_t x = coo_x_begin; x < coo_x_end; x++){
-			g_display.fb[y * (g_display.pitch / 4) + x] = BLACK;
+			g_display.fb[y * (g_display.pitch >> 2) + x] = BLACK;
 		}
 	}
 }
@@ -69,7 +69,7 @@ void scroll() {
 		g_current_window->characters[HEIGHT_CHAR_SCREEN - 1][x] = 0x0;
 	}
 	
-	cls(0, g_display.width, g_display.height - CHAR_HEIGHT / 2, g_display.height);
+	cls(0, g_display.width, g_display.height - (CHAR_HEIGHT >> 1), g_display.height);
 	shiftup_line_pixels_array(1);
 	refresh_post_movement();
 }
@@ -202,8 +202,8 @@ void	display_back(uint32_t x, uint32_t y, uint32_t colors[MAX_BUFFER_SIZE_ERASER
 	} else {
 		size_x = g_mouse.brush;
 		size_y = g_mouse.brush;
-		begin_x = 0 - size_x / 2;
-		begin_y = 0 - size_y / 2;
+		begin_x = 0 - (size_x >> 1);
+		begin_y = 0 - (size_y >> 1);
 	}
 	for (uint8_t virtual_y = 0; virtual_y < size_y; virtual_y++){
 		for (uint8_t virtual_x = 0; virtual_x < size_x; virtual_x++){

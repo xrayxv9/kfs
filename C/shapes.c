@@ -2,7 +2,7 @@
 
 void	display_outline_square(void)
 {
-	int32_t		half = (int32_t)g_mouse.brush / 2;
+	int32_t		half = (int32_t)g_mouse.brush >> 1;
 	int32_t		px;
 	int32_t		py;
 	uint32_t	color = g_mouse.brush_color;
@@ -23,7 +23,7 @@ void	display_outline_square(void)
 }
 
 void	display_outline_circle(){
-	int32_t		half = (int32_t)g_mouse.brush / 2;
+	int32_t		half = (int32_t)g_mouse.brush >> 1;
 	int32_t		r_sq = half * half;
 	int32_t		inner_sq = (half > 1) ? (half - 1) * (half - 1) : 0;
 	int32_t		px;
@@ -49,17 +49,25 @@ void	display_outline_circle(){
 }
 
 void	fill_square(uint32_t color){
-	for (int32_t y =  0 - g_mouse.brush / 2; y <= g_mouse.brush / 2; y++){
-		for (int32_t x = 0 - g_mouse.brush / 2; x <= g_mouse.brush / 2; x++){
-			if ((int32_t)g_mouse.x + x >= 0x0 && (int32_t)g_mouse.y + y >= 0x0){
-				put_pixel(g_mouse.x + x, g_mouse.y + y, color);
+	int32_t brush_size = g_mouse.brush >> 1;
+	uint32_t mouse_x = g_mouse.x;
+	uint32_t mouse_y = g_mouse.y;
+	int32_t dx;
+	int32_t dy;
+
+	for (int32_t y =  0 - brush_size; y <= brush_size; y++){
+		for (int32_t x = 0 - brush_size; x <= brush_size; x++){
+			dx = mouse_x + x;
+			dy = mouse_y + y;
+			if (dx >= 0x0 && dy >= 0x0 && dx < WIDTH && dy < HEIGHT){
+				put_pixel(dx, dy , color);
 			}
 		}
 	}
 }
 
 void	fill_circle(uint32_t color){
-	int32_t	half = (int32_t)g_mouse.brush / 2;
+	int32_t	half = (int32_t)g_mouse.brush >> 1;
 	int32_t	r_sq = half * half;
 	int32_t	px;
 	int32_t	py;
