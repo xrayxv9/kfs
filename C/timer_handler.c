@@ -96,7 +96,6 @@ void	reset_counter(){
 
 void	timer_handler(){
 	static bool hidden = true;
-	g_ticks++;	/* the slide is rendered in kernel_main's loop, not inside the IRQ */
 	if (counter == 60){
 		hidden ? print_cursor() : hide_cursor();
 		hidden = !hidden;
