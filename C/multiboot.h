@@ -146,6 +146,11 @@ typedef enum {
 	TOTAL_SCREEN,
 } e_screens;
 
+typedef enum direction {
+	RIGHT = 0,
+	LEFT = 1,
+} direction;
+
 /****************************************/
 /*				TYPEDEF					*/
 /****************************************/
@@ -268,12 +273,12 @@ typedef struct {
 	uint32_t	cursor_y;
 	uint8_t		characters[HEIGHT_CHAR_SCREEN][WIDTH_CHAR_SCREEN];
 	uint32_t	colors[HEIGHT_CHAR_SCREEN][WIDTH_CHAR_SCREEN];
+	uint32_t	screen_buffer[WIDTH * HEIGHT];
     uint32_t    *pixel_buff;
 	uint8_t		index;
 	uint8_t		written_line;
 	bool		init;
 	uint32_t	virtual_y;
-
 } multi_screen;
 
 typedef struct {
@@ -301,18 +306,28 @@ typedef struct{
 	uint32_t	brush_color;
 } t_mouse;
 
+typedef struct {
+	direction direction;
+	uint32_t *old_buffer;
+	uint32_t *new_buffer;
+	uint32_t offset;
+	uint32_t step;
+	bool active;
+} screen_slide;
+
 
 /****************************************/
 /*				GLOBALS					*/
 /****************************************/
 
-extern display_ctx_t g_display;
-extern multi_screen	g_all_windows[TOTAL_SCREEN];
-extern multi_screen	*g_current_window;
-extern uint32_t		g_pitch;
-extern t_mouse		g_mouse;
-extern volatile uint32_t	g_ticks;
-
+extern display_ctx_t	g_display;
+extern multi_screen		g_all_windows[TOTAL_SCREEN];
+extern multi_screen		*g_current_window;
+extern uint32_t			g_pitch;
+extern t_mouse			g_mouse;
+extern uint8_t			g_current_screen;
+extern uint32_t	*const	g_screen_pixel_buffers[TOTAL_SCREEN];
+extern screen_slide		g_screen_slide;
 
 /****************************************/
 /*				FUNCTION				*/
