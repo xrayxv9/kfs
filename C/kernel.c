@@ -5,8 +5,14 @@ multi_screen	g_all_windows[TOTAL_SCREEN];
 multi_screen	*g_current_window = &g_all_windows[PRIMARY_SCREEN];
 uint32_t		g_pitch = 0;
 t_mouse			g_mouse = {0};
-volatile uint32_t	g_ticks = 0;
+uint8_t			g_current_screen = PRIMARY_SCREEN;
 
+uint32_t		*const g_screen_pixel_buffers[TOTAL_SCREEN] = {
+	g_all_windows[PRIMARY_SCREEN].screen_buffer,
+	g_all_windows[SECONDARY_SCREEN].screen_buffer,
+	g_all_windows[TERTIARY_SCREEN].screen_buffer,
+};
+screen_slide g_screen_slide = {0};
 
 void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
     uint8_t *glyphs;
@@ -41,15 +47,4 @@ void kernel_main(uint32_t magic, struct multiboot_info *mbi) {
 	IRQ_clear_mask(IRQ_SLAVE);
 	IRQ_clear_mask(IRQ_MOUSE);
 	idt_init();
-
-	/* Heavy work (screen slide) runs here with interrupts enabled, so the
-	 * keyboard IRQ is never starved by a long timer handler */
-	uint32_t last_tick = g_ticks;
-	while (1) {
-		__asm__ volatile ("hlt" ::: "memory");
-		if (g_ticks != last_tick) {
-			last_tick = g_ticks;
-			update_screen_slide();
-		}
-	}
 }
